@@ -1,0 +1,1117 @@
+bash
+
+cat > /mnt/user-data/outputs/clinica_prototipo.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicaApp – Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#f0f4f8;
+  --surface:#ffffff;
+  --surface2:#f7f9fc;
+  --border:#e2e8f0;
+  --border2:#cbd5e1;
+  --text:#0f172a;
+  --text2:#475569;
+  --text3:#94a3b8;
+  --accent:#0ea5e9;
+  --accent-dark:#0284c7;
+  --accent-bg:#e0f2fe;
+  --accent-text:#0369a1;
+  --green:#10b981;
+  --green-bg:#d1fae5;
+  --green-text:#065f46;
+  --amber:#f59e0b;
+  --amber-bg:#fef3c7;
+  --amber-text:#92400e;
+  --red:#ef4444;
+  --red-bg:#fee2e2;
+  --red-text:#991b1b;
+  --purple:#8b5cf6;
+  --purple-bg:#ede9fe;
+  --purple-text:#5b21b6;
+  --radius:10px;
+  --radius-lg:16px;
+  --radius-xl:22px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;gap:24px;flex-wrap:wrap}
+
+/* ── PHONE FRAME ── */
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:375px;height:720px;background:var(--surface);border-radius:44px;border:2px solid #1e293b;box-shadow:0 0 0 6px #334155,var(--shadow-md);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:28px;background:#1e293b;border-radius:0 0 18px 18px;z-index:100}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden;animation:fadeIn .18s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STATUS BAR ── */
+.statusbar{height:44px;padding:0 24px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:6px;flex-shrink:0;position:relative;z-index:10}
+.statusbar .time{font-size:14px;font-weight:600;color:var(--text)}
+.statusbar .icons{display:flex;gap:5px;align-items:center;color:var(--text2);font-size:14px}
+.statusbar.light .time,.statusbar.light .icons{color:#fff}
+
+/* ── TOP BAR ── */
+.topbar{padding:8px 20px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid var(--border)}
+.topbar.flush{border-bottom:none}
+.topbar h2{font-size:16px;font-weight:600;color:var(--text);flex:1;letter-spacing:-.01em}
+.topbar .subtitle{font-size:11px;color:var(--text3);font-weight:400;display:block;margin-top:1px}
+.back{width:34px;height:34px;border:1px solid var(--border);background:var(--surface);border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:17px;flex-shrink:0;transition:background .15s}
+.back:hover{background:var(--surface2)}
+.icon-btn{width:34px;height:34px;border:1px solid var(--border);background:var(--surface);border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:17px;flex-shrink:0;transition:background .15s}
+.icon-btn:hover{background:var(--surface2)}
+.icon-btn.accent{background:var(--accent);border-color:var(--accent-dark);color:#fff}
+.icon-btn.accent:hover{background:var(--accent-dark)}
+
+/* ── SCROLLABLE BODY ── */
+.body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.body::-webkit-scrollbar{width:3px}
+.body::-webkit-scrollbar-track{background:transparent}
+.body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ── BOTTOM NAV ── */
+.bottomnav{flex-shrink:0;border-top:1px solid var(--border);background:var(--surface);display:flex;padding:6px 0 20px}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 4px;font-size:10px;font-weight:500;color:var(--text3);transition:color .15s}
+.nav-item.active{color:var(--accent)}
+.nav-item i{font-size:22px;line-height:1}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow)}
+.card.clickable{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.card.clickable:hover{box-shadow:var(--shadow-md);border-color:var(--border2)}
+.card.clickable:active{transform:scale(.99)}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#0284c7 0%,#0ea5e9 60%,#38bdf8 100%);border-radius:var(--radius-xl);padding:22px 20px;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{content:'';position:absolute;right:30px;bottom:-30px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.05)}
+.hero h3{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:4px;position:relative}
+.hero p{font-size:13px;opacity:.85;position:relative}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.01em}
+.badge.blue{background:var(--accent-bg);color:var(--accent-text)}
+.badge.green{background:var(--green-bg);color:var(--green-text)}
+.badge.amber{background:var(--amber-bg);color:var(--amber-text)}
+.badge.red{background:var(--red-bg);color:var(--red-text)}
+.badge.purple{background:var(--purple-bg);color:var(--purple-text)}
+.badge i{font-size:11px}
+
+/* ── INPUTS ── */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:500;color:var(--text2)}
+.field input,.field select,.field textarea{padding:10px 13px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface2);transition:border-color .15s,background .15s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(14,165,233,.1)}
+.field textarea{resize:none;height:72px}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:13px;border-radius:var(--radius-lg);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;border:none;letter-spacing:.01em}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-primary:active{transform:scale(.98)}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn-outline:hover{background:var(--accent-bg)}
+.btn-danger{background:var(--red-bg);color:var(--red-text);border:1px solid #fca5a5}
+.btn-danger:hover{background:#fecaca}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--border)}
+.btn.sm{padding:8px 14px;font-size:12px;border-radius:var(--radius);width:auto}
+
+/* ── SECTION LABEL ── */
+.section-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow)}
+.stat-num{font-size:26px;font-weight:700;color:var(--text);line-height:1;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:4px;font-weight:500}
+.stat-trend{font-size:11px;margin-top:6px;font-weight:500}
+.stat-trend.up{color:var(--green-text)}
+.stat-trend.down{color:var(--red-text)}
+
+/* ── TIME SLOTS ── */
+.slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{padding:10px 6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);text-align:center;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--text)}
+.slot:hover:not(.busy){border-color:var(--accent);color:var(--accent)}
+.slot.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+.slot.busy{background:var(--surface2);color:var(--text3);cursor:not-allowed;border-style:dashed}
+
+/* ── LIST ROWS ── */
+.list-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s}
+.list-row:last-child{border-bottom:none}
+.list-row:hover{opacity:.8}
+.list-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.list-icon.blue{background:var(--accent-bg);color:var(--accent-text)}
+.list-icon.green{background:var(--green-bg);color:var(--green-text)}
+.list-icon.amber{background:var(--amber-bg);color:var(--amber-text)}
+.list-icon.red{background:var(--red-bg);color:var(--red-text)}
+.list-icon.purple{background:var(--purple-bg);color:var(--purple-text)}
+
+/* ── AVATAR ── */
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.avatar.sm{width:34px;height:34px;font-size:12px}
+.avatar.md{width:46px;height:46px;font-size:15px}
+.avatar.lg{width:60px;height:60px;font-size:20px}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{text-align:left;padding:8px 10px;color:var(--text3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);background:var(--surface2)}
+.data-table td{padding:10px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface2)}
+
+/* ── MODAL OVERLAY ── */
+.modal-wrap{display:none;position:absolute;inset:0;background:rgba(15,23,42,.55);z-index:200;align-items:flex-end;backdrop-filter:blur(2px)}
+.modal-wrap.open{display:flex;animation:slideUp .22s ease}
+@keyframes slideUp{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border-radius:28px 28px 0 0;padding:10px 20px 36px;width:100%;max-height:88%;overflow-y:auto;display:flex;flex-direction:column;gap:14px;animation:sheetUp .22s ease}
+@keyframes sheetUp{from{transform:translateY(40px)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:99px;margin:4px auto 6px}
+.modal h3{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+
+/* ── TOAST ── */
+.toast{position:absolute;bottom:90px;left:20px;right:20px;background:#0f172a;color:#fff;border-radius:var(--radius-lg);padding:12px 16px;font-size:13px;font-weight:500;z-index:300;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.toast i{color:var(--green);font-size:18px}
+
+/* ── TAB BAR ── */
+.tabs{display:flex;background:var(--surface2);border-radius:var(--radius-lg);padding:3px;gap:2px;flex-shrink:0}
+.tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;border-radius:var(--radius);color:var(--text3);transition:all .15s}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+
+/* ── CHIPS ── */
+.chip-wrap{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);cursor:pointer;color:var(--text2);transition:all .15s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-text)}
+
+/* ── APMT ROW ── */
+.apmt{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.apmt-date{text-align:center;background:var(--accent-bg);border-radius:10px;padding:8px 10px;min-width:46px}
+.apmt-date .d{font-size:20px;font-weight:700;color:var(--accent-text);line-height:1}
+.apmt-date .m{font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+
+/* ── SIDEBAR (admin desktop feel) ── */
+.adm-layout{display:flex;height:100%;overflow:hidden}
+.adm-sidebar{width:56px;background:#0f172a;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;flex-shrink:0}
+.adm-sidebar .logo{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;margin-bottom:12px}
+.sidebar-btn{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:20px;cursor:pointer;transition:all .15s;position:relative}
+.sidebar-btn:hover{background:#1e293b;color:#94a3b8}
+.sidebar-btn.active{background:#0ea5e9;color:#fff}
+.sidebar-btn .tooltip{position:absolute;left:48px;background:#1e293b;color:#e2e8f0;font-size:11px;font-weight:500;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:50}
+.sidebar-btn:hover .tooltip{opacity:1}
+.adm-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── ADM TOPBAR ── */
+.adm-topbar{padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface);flex-shrink:0}
+.adm-topbar h2{font-size:15px;font-weight:600;color:var(--text);flex:1}
+.adm-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
+/* ── ACTION BUTTONS (inline) ── */
+.action-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;color:var(--text2)}
+.action-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.action-btn.danger:hover{border-color:var(--red);color:var(--red-text);background:var(--red-bg)}
+
+/* ── SEPARATOR ── */
+.sep{height:1px;background:var(--border);width:100%}
+
+/* COLORS FOR AVATARS */
+.av-blue{background:var(--accent-bg);color:var(--accent-text)}
+.av-green{background:var(--green-bg);color:var(--green-text)}
+.av-amber{background:var(--amber-bg);color:var(--amber-text)}
+.av-purple{background:var(--purple-bg);color:var(--purple-text)}
+.av-red{background:var(--red-bg);color:var(--red-text)}
+
+/* ── NAV MAP ── */
+.nav-map{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:16px;box-shadow:var(--shadow-md);width:375px}
+.nav-map p{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.nav-map-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nav-map-grid button{padding:9px;font-size:11px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface2);cursor:pointer;color:var(--text2);transition:all .15s;text-align:left;font-family:'DM Sans',sans-serif}
+.nav-map-grid button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.nav-map-grid button.adm{border-left:3px solid var(--purple)}
+.nav-map-grid button.adm:hover{border-left-color:var(--purple);border-color:var(--purple);color:var(--purple-text);background:var(--purple-bg)}
+
+/* ── LOGIN ── */
+.login-hero{background:linear-gradient(160deg,#0369a1 0%,#0ea5e9 100%);padding:48px 28px 36px;flex-shrink:0;position:relative;overflow:hidden}
+.login-hero::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);top:-60px;right:-60px}
+.login-hero .app-icon{width:52px;height:52px;background:rgba(255,255,255,.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;margin-bottom:16px;border:1px solid rgba(255,255,255,.2)}
+.login-hero h1{font-family:'DM Serif Display',serif;font-size:28px;color:#fff;font-weight:400;margin-bottom:4px}
+.login-hero p{font-size:13px;color:rgba(255,255,255,.75)}
+
+/* ── CONFIRM ── */
+.confirm-icon{width:68px;height:68px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:32px;color:var(--green-text)}
+
+/* ── STAR ── */
+.stars{display:flex;gap:2px;align-items:center}
+.stars i{font-size:12px;color:var(--amber)}
+.stars .empty{color:var(--border2)}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     PHONE FRAME
+════════════════════════════════════════════ -->
+<div class="phone-wrap">
+<div class="phone" id="phone">
+<div class="notch"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-msg">Salvo com sucesso!</span></div>
+
+<!-- ── S1: LOGIN ── -->
+<div class="screen active" id="s-login">
+  <div class="login-hero">
+    <div class="notch" style="background:rgba(255,255,255,.15);border:none"></div>
+    <div style="height:28px"></div>
+    <div class="app-icon"><i class="ti ti-heartbeat"></i></div>
+    <h1>ClinicaApp</h1>
+    <p>Agendamento médico inteligente</p>
+  </div>
+  <div class="body" style="padding-top:24px">
+    <div class="field"><label>E-mail</label><input type="email" placeholder="seu@email.com" id="l-email" value="joao@email.com"></div>
+    <div class="field"><label>Senha</label><input type="password" placeholder="••••••••" value="12345678"></div>
+    <button class="btn btn-primary" onclick="go('s-home')">Entrar como paciente</button>
+    <div style="display:flex;align-items:center;gap:10px"><div class="sep"></div><span style="font-size:12px;color:var(--text3);white-space:nowrap">ou</span><div class="sep"></div></div>
+    <button class="btn btn-ghost" onclick="go('s-adm')">Acesso administrativo</button>
+    <p style="text-align:center;font-size:12px;color:var(--text3)">Não tem conta? <span style="color:var(--accent);cursor:pointer;font-weight:500" onclick="go('s-cadastro')">Criar agora</span></p>
+  </div>
+</div>
+
+<!-- ── S2: CADASTRO ── -->
+<div class="screen" id="s-cadastro">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="topbar flush">
+    <button class="back" onclick="go('s-login')"><i class="ti ti-arrow-left"></i></button>
+    <h2>Criar conta</h2>
+  </div>
+  <div class="body">
+    <div class="field"><label>Nome completo</label><input placeholder="João da Silva" value="João da Silva"></div>
+    <div class="field"><label>CPF</label><input placeholder="000.000.000-00" value="123.456.789-00"></div>
+    <div class="field"><label>Data de nascimento</label><input type="date" value="1990-05-15"></div>
+    <div class="field"><label>E-mail</label><input type="email" placeholder="joao@email.com" value="joao@email.com"></div>
+    <div class="field"><label>Telefone</label><input placeholder="(11) 99999-9999" value="(11) 98765-4321"></div>
+    <div class="field"><label>Senha</label><input type="password" placeholder="Min. 8 caracteres"></div>
+    <button class="btn btn-primary" onclick="showToast('Conta criada!');go('s-home')">Criar conta</button>
+    <p style="text-align:center;font-size:11px;color:var(--text3);line-height:1.5">Ao criar sua conta você concorda com os <span style="color:var(--accent)">Termos de Uso</span> e a <span style="color:var(--accent)">Política de Privacidade</span>.</p>
+  </div>
+</div>
+
+<!-- ── S3: HOME PACIENTE ── -->
+<div class="screen" id="s-home">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="body">
+    <div class="hero">
+      <h3>Bom dia, João!</h3>
+      <p>Como podemos ajudar hoje?</p>
+    </div>
+    <div class="section-lbl">Próxima consulta</div>
+    <div class="apmt">
+      <div class="apmt-date"><div class="d">28</div><div class="m">MAI</div></div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:var(--text)">Clínica Geral</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">Dr. Carlos Souza · 09:30</div>
+      </div>
+      <span class="badge green"><i class="ti ti-check"></i>Confirmado</span>
+    </div>
+    <div class="section-lbl">Especialidades</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="card clickable" onclick="go('s-servicos')" style="display:flex;flex-direction:column;gap:8px;padding:14px">
+        <div class="list-icon blue" style="width:36px;height:36px;font-size:17px"><i class="ti ti-stethoscope"></i></div>
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Clínica Geral</div>
+        <span class="badge blue" style="font-size:10px;padding:2px 8px">A partir R$150</span>
+      </div>
+      <div class="card clickable" onclick="go('s-servicos')" style="display:flex;flex-direction:column;gap:8px;padding:14px">
+        <div class="list-icon green" style="width:36px;height:36px;font-size:17px"><i class="ti ti-heart"></i></div>
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Cardiologia</div>
+        <span class="badge green" style="font-size:10px;padding:2px 8px">A partir R$280</span>
+      </div>
+      <div class="card clickable" onclick="go('s-servicos')" style="display:flex;flex-direction:column;gap:8px;padding:14px">
+        <div class="list-icon purple" style="width:36px;height:36px;font-size:17px"><i class="ti ti-brain"></i></div>
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Neurologia</div>
+        <span class="badge purple" style="font-size:10px;padding:2px 8px">A partir R$320</span>
+      </div>
+      <div class="card clickable" onclick="go('s-servicos')" style="display:flex;flex-direction:column;gap:8px;padding:14px">
+        <div class="list-icon amber" style="width:36px;height:36px;font-size:17px"><i class="ti ti-eye"></i></div>
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Oftalmologia</div>
+        <span class="badge amber" style="font-size:10px;padding:2px 8px">A partir R$200</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="go('s-servicos')">Agendar consulta</button>
+  </div>
+  <div class="bottomnav">
+    <div class="nav-item active"><i class="ti ti-home"></i>Início</div>
+    <div class="nav-item" onclick="go('s-consultas')"><i class="ti ti-calendar"></i>Consultas</div>
+    <div class="nav-item" onclick="go('s-perfil')"><i class="ti ti-user"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ── S4: SERVIÇOS ── -->
+<div class="screen" id="s-servicos">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="topbar flush">
+    <button class="back" onclick="go('s-home')"><i class="ti ti-arrow-left"></i></button>
+    <h2>Especialidades</h2>
+  </div>
+  <div class="body">
+    <div class="field"><input placeholder="Buscar especialidade..." style="padding-left:38px;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:12px center"></div>
+    <div class="chip-wrap">
+      <div class="chip active" onclick="setChip(this)">Todos</div>
+      <div class="chip" onclick="setChip(this)">Adulto</div>
+      <div class="chip" onclick="setChip(this)">Infantil</div>
+      <div class="chip" onclick="setChip(this)">Exames</div>
+    </div>
+    <div>
+      <div class="list-row" onclick="go('s-profissional')">
+        <div class="list-icon blue"><i class="ti ti-stethoscope"></i></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Clínica Geral</div><div style="font-size:12px;color:var(--text3);margin-top:2px">30 min · R$ 150,00</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--text3);font-size:16px"></i>
+      </div>
+      <div class="list-row" onclick="go('s-profissional')">
+        <div class="list-icon green"><i class="ti ti-heart"></i></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Cardiologia</div><div style="font-size:12px;color:var(--text3);margin-top:2px">45 min · R$ 280,00</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--text3);font-size:16px"></i>
+      </div>
+      <div class="list-row" onclick="go('s-profissional')">
+        <div class="list-icon purple"><i class="ti ti-brain"></i></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Neurologia</div><div style="font-size:12px;color:var(--text3);margin-top:2px">45 min · R$ 320,00</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--text3);font-size:16px"></i>
+      </div>
+      <div class="list-row" onclick="go('s-profissional')">
+        <div class="list-icon amber"><i class="ti ti-eye"></i></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Oftalmologia</div><div style="font-size:12px;color:var(--text3);margin-top:2px">30 min · R$ 200,00</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--text3);font-size:16px"></i>
+      </div>
+      <div class="list-row" onclick="go('s-profissional')">
+        <div class="list-icon red"><i class="ti ti-bone"></i></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Ortopedia</div><div style="font-size:12px;color:var(--text3);margin-top:2px">40 min · R$ 260,00</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--text3);font-size:16px"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── S5: PROFISSIONAL ── -->
+<div class="screen" id="s-profissional">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="topbar flush">
+    <button class="back" onclick="go('s-servicos')"><i class="ti ti-arrow-left"></i></button>
+    <h2>Escolher médico<span class="subtitle">Clínica Geral · R$ 150</span></h2>
+  </div>
+  <div class="body">
+    <div class="card clickable" onclick="go('s-horario')" style="display:flex;gap:13px;align-items:flex-start">
+      <div class="avatar md av-blue">CS</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:var(--text)">Dr. Carlos Souza</div>
+        <div style="font-size:12px;color:var(--text2);margin:2px 0">CRM 12.345/SP · Clínica Geral</div>
+        <div class="stars" style="margin:4px 0">
+          <i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star empty"></i>
+          <span style="font-size:11px;color:var(--text3);margin-left:4px">4.2 · 138 avaliações</span>
+        </div>
+        <span class="badge green"><i class="ti ti-circle-check"></i>Disponível hoje</span>
+      </div>
+    </div>
+    <div class="card clickable" onclick="go('s-horario')" style="display:flex;gap:13px;align-items:flex-start;border:2px solid var(--accent)">
+      <div style="position:absolute;top:-1px;right:12px"><span class="badge blue" style="font-size:10px;border-radius:0 0 8px 8px;padding:2px 10px">Mais avaliado</span></div>
+      <div class="avatar md av-green">AM</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:var(--text)">Dra. Ana Martins</div>
+        <div style="font-size:12px;color:var(--text2);margin:2px 0">CRM 54.321/SP · Clínica Geral</div>
+        <div class="stars" style="margin:4px 0">
+          <i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star"></i>
+          <span style="font-size:11px;color:var(--text3);margin-left:4px">4.9 · 312 avaliações</span>
+        </div>
+        <span class="badge green"><i class="ti ti-circle-check"></i>Disponível hoje</span>
+      </div>
+    </div>
+    <div class="card" style="display:flex;gap:13px;align-items:flex-start;opacity:.65">
+      <div class="avatar md av-amber">RL</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:var(--text)">Dr. Rafael Lima</div>
+        <div style="font-size:12px;color:var(--text2);margin:2px 0">CRM 98.765/SP · Clínica Geral</div>
+        <div class="stars" style="margin:4px 0">
+          <i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star"></i><i class="ti ti-star empty"></i><i class="ti ti-star empty"></i>
+          <span style="font-size:11px;color:var(--text3);margin-left:4px">3.8</span>
+        </div>
+        <span class="badge amber">Indisponível</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── S6: HORÁRIO ── -->
+<div class="screen" id="s-horario">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="topbar flush">
+    <button class="back" onclick="go('s-profissional')"><i class="ti ti-arrow-left"></i></button>
+    <h2>Data e horário<span class="subtitle">Dr. Carlos Souza</span></h2>
+  </div>
+  <div class="body">
+    <div class="field"><label>Selecionar data</label><input type="date" value="2026-05-28"></div>
+    <div class="section-lbl">Horários disponíveis</div>
+    <div class="slots-grid">
+      <div class="slot busy">07:30</div>
+      <div class="slot" onclick="pickSlot(this)">08:00</div>
+      <div class="slot" onclick="pickSlot(this)">08:30</div>
+      <div class="slot busy">09:00</div>
+      <div class="slot selected" onclick="pickSlot(this)">09:30</div>
+      <div class="slot" onclick="pickSlot(this)">10:00</div>
+      <div class="slot" onclick="pickSlot(this)">10:30</div>
+      <div class="slot busy">11:00</div>
+      <div class="slot" onclick="pickSlot(this)">14:00</div>
+      <div class="slot" onclick="pickSlot(this)">14:30</div>
+      <div class="slot" onclick="pickSlot(this)">15:00</div>
+      <div class="slot busy">15:30</div>
+    </div>
+    <div style="display:flex;gap:14px;font-size:11px;color:var(--text3)">
+      <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:3px;background:#fff;border:1px solid var(--border)"></div>Livre</div>
+      <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:3px;background:var(--accent)"></div>Selecionado</div>
+      <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:3px;background:var(--surface2);border:1px dashed var(--border2)"></div>Ocupado</div>
+    </div>
+    <button class="btn btn-primary" onclick="go('s-confirmacao')">Confirmar horário</button>
+  </div>
+</div>
+
+<!-- ── S7: CONFIRMAÇÃO ── -->
+<div class="screen" id="s-confirmacao">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="body" style="align-items:stretch;padding-top:28px">
+    <div class="confirm-icon"><i class="ti ti-check"></i></div>
+    <div style="text-align:center;margin-top:4px">
+      <p style="font-size:17px;font-weight:700;color:var(--text)">Agendado com sucesso!</p>
+      <p style="font-size:12px;color:var(--text3);margin-top:4px">Confirmação enviada por e-mail e WhatsApp.</p>
+    </div>
+    <div class="card" style="cursor:default">
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--text3)">Especialidade</span><span style="font-size:13px;font-weight:600">Clínica Geral</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--text3)">Médico</span><span style="font-size:13px;font-weight:600">Dr. Carlos Souza</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--text3)">Data</span><span style="font-size:13px;font-weight:600">28/05/2026</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--text3)">Horário</span><span style="font-size:13px;font-weight:600">09:30</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--text3)">Valor</span><span style="font-size:14px;font-weight:700;color:var(--green-text)">R$ 150,00</span></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="go('s-home')">Voltar ao início</button>
+    <button class="btn btn-ghost" onclick="go('s-consultas')">Ver minhas consultas</button>
+  </div>
+</div>
+
+<!-- ── S8: MINHAS CONSULTAS ── -->
+<div class="screen" id="s-consultas">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="topbar flush">
+    <button class="back" onclick="go('s-home')"><i class="ti ti-arrow-left"></i></button>
+    <h2>Minhas consultas</h2>
+  </div>
+  <div class="body">
+    <div class="tabs">
+      <div class="tab active" onclick="setTab(this,'tab-prox')">Próximas</div>
+      <div class="tab" onclick="setTab(this,'tab-hist')">Histórico</div>
+    </div>
+    <div id="tab-prox">
+      <div class="apmt" style="cursor:pointer" onclick="openModal('modal-apmt')">
+        <div class="apmt-date"><div class="d">28</div><div class="m">MAI</div></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600">Clínica Geral</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Dr. Carlos Souza · 09:30</div></div>
+        <span class="badge green">Confirmado</span>
+      </div>
+      <div style="height:10px"></div>
+      <div class="apmt" style="cursor:pointer">
+        <div class="apmt-date" style="background:var(--amber-bg)"><div class="d" style="color:var(--amber-text)">10</div><div class="m" style="color:var(--amber)">JUN</div></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600">Cardiologia</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Dra. Ana Martins · 14:00</div></div>
+        <span class="badge amber">Pendente</span>
+      </div>
+    </div>
+    <div id="tab-hist" style="display:none">
+      <div class="apmt">
+        <div class="apmt-date" style="background:var(--surface2)"><div class="d" style="color:var(--text2)">05</div><div class="m" style="color:var(--text3)">ABR</div></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600">Clínica Geral</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Dr. Carlos Souza · 10:00</div></div>
+        <span class="badge" style="background:var(--surface2);color:var(--text3)">Realizado</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="go('s-servicos')">Novo agendamento</button>
+  </div>
+  <div class="bottomnav">
+    <div class="nav-item" onclick="go('s-home')"><i class="ti ti-home"></i>Início</div>
+    <div class="nav-item active"><i class="ti ti-calendar"></i>Consultas</div>
+    <div class="nav-item" onclick="go('s-perfil')"><i class="ti ti-user"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ── S9: PERFIL ── -->
+<div class="screen" id="s-perfil">
+  <div class="statusbar"><span class="time">09:41</span><div class="icons"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div></div>
+  <div class="topbar flush"><h2>Meu perfil</h2><button class="icon-btn" onclick="openModal('modal-edit-perfil')"><i class="ti ti-edit"></i></button></div>
+  <div class="body">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 16px">
+      <div class="avatar lg av-blue">JS</div>
+      <div style="text-align:center"><p style="font-size:16px;font-weight:600;color:var(--text)">João da Silva</p><p style="font-size:12px;color:var(--text3)">Paciente desde Mai 2024</p></div>
+    </div>
+    <div class="card" style="cursor:default">
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">CPF</span><span style="font-size:13px;font-weight:500">123.456.789-00</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">E-mail</span><span style="font-size:13px;font-weight:500">joao@email.com</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">Telefone</span><span style="font-size:13px;font-weight:500">(11) 98765-4321</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">Nascimento</span><span style="font-size:13px;font-weight:500">15/05/1990</span></div>
+      </div>
+    </div>
+    <button class="btn btn-danger" onclick="go('s-login')">Sair da conta</button>
+  </div>
+  <div class="bottomnav">
+    <div class="nav-item" onclick="go('s-home')"><i class="ti ti-home"></i>Início</div>
+    <div class="nav-item" onclick="go('s-consultas')"><i class="ti ti-calendar"></i>Consultas</div>
+    <div class="nav-item active"><i class="ti ti-user"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ÁREA ADMINISTRATIVA
+══════════════════════════════════════ -->
+
+<!-- ── ADM: LOGIN ── -->
+<div class="screen" id="s-adm">
+  <div class="login-hero" style="background:linear-gradient(160deg,#1e293b 0%,#334155 100%)">
+    <div style="height:28px"></div>
+    <div class="app-icon" style="background:rgba(139,92,246,.25);border-color:rgba(139,92,246,.3)"><i class="ti ti-shield-check"></i></div>
+    <h1>Painel Admin</h1>
+    <p>ClinicaApp · Área restrita</p>
+  </div>
+  <div class="body" style="padding-top:24px">
+    <div class="field"><label>Usuário</label><input placeholder="admin@clinica.com" value="admin@clinica.com"></div>
+    <div class="field"><label>Senha</label><input type="password" placeholder="••••••••" value="admin123"></div>
+    <button class="btn btn-primary" style="background:#8b5cf6;border:none" onclick="go('s-adm-dashboard')">Entrar no painel</button>
+    <button class="btn btn-ghost" onclick="go('s-login')">Voltar ao app do paciente</button>
+  </div>
+</div>
+
+<!-- ── ADM: DASHBOARD ── -->
+<div class="screen" id="s-adm-dashboard">
+  <div class="adm-layout">
+    <div class="adm-sidebar">
+      <div class="logo"><i class="ti ti-heartbeat"></i></div>
+      <div class="sidebar-btn active" onclick="go('s-adm-dashboard')"><i class="ti ti-layout-dashboard"></i><span class="tooltip">Dashboard</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-agendamentos')"><i class="ti ti-calendar-check"></i><span class="tooltip">Agendamentos</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-servicos')"><i class="ti ti-stethoscope"></i><span class="tooltip">Serviços</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-profissionais')"><i class="ti ti-users"></i><span class="tooltip">Profissionais</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-pacientes')"><i class="ti ti-user-heart"></i><span class="tooltip">Pacientes</span></div>
+      <div style="flex:1"></div>
+      <div class="sidebar-btn" onclick="go('s-login')"><i class="ti ti-logout"></i><span class="tooltip">Sair</span></div>
+    </div>
+    <div class="adm-content">
+      <div class="adm-topbar">
+        <h2>Dashboard</h2>
+        <div style="font-size:11px;color:var(--text3)">Dom, 24 Mai 2026</div>
+      </div>
+      <div class="adm-body">
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-num" style="color:var(--accent)">24</div><div class="stat-lbl">Agendamentos hoje</div><div class="stat-trend up"><i class="ti ti-trending-up" style="font-size:11px"></i> +12%</div></div>
+          <div class="stat"><div class="stat-num" style="color:var(--green)">8</div><div class="stat-lbl">Médicos ativos</div><div class="stat-trend up"><i class="ti ti-trending-up" style="font-size:11px"></i> +2</div></div>
+          <div class="stat"><div class="stat-num" style="color:var(--red)">3</div><div class="stat-lbl">Cancelamentos</div><div class="stat-trend down"><i class="ti ti-trending-down" style="font-size:11px"></i> -1</div></div>
+          <div class="stat"><div class="stat-num" style="color:var(--green);font-size:20px">R$3,2k</div><div class="stat-lbl">Receita do dia</div><div class="stat-trend up"><i class="ti ti-trending-up" style="font-size:11px"></i> +8%</div></div>
+        </div>
+        <div class="section-lbl">Acesso rápido</div>
+        <div class="card" style="cursor:default;padding:6px 4px">
+          <div class="list-row" style="padding:11px 12px;border-radius:var(--radius)" onclick="go('s-adm-agendamentos')">
+            <div class="list-icon blue"><i class="ti ti-calendar-check"></i></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Agendamentos</div><div style="font-size:11px;color:var(--text3)">24 hoje · 3 pendentes</div></div>
+            <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+          </div>
+          <div class="list-row" style="padding:11px 12px;border-radius:var(--radius)" onclick="go('s-adm-servicos')">
+            <div class="list-icon green"><i class="ti ti-stethoscope"></i></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Serviços</div><div style="font-size:11px;color:var(--text3)">5 especialidades</div></div>
+            <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+          </div>
+          <div class="list-row" style="padding:11px 12px;border-radius:var(--radius);border-bottom:none" onclick="go('s-adm-profissionais')">
+            <div class="list-icon purple"><i class="ti ti-users"></i></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Profissionais</div><div style="font-size:11px;color:var(--text3)">8 médicos cadastrados</div></div>
+            <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+          </div>
+        </div>
+        <div class="section-lbl">Próximos agendamentos</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+          <table class="data-table">
+            <thead><tr><th>Paciente</th><th>Hora</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>João Silva</td><td>09:30</td><td><span class="badge green" style="font-size:10px">Confirmado</span></td></tr>
+              <tr><td>Maria Santos</td><td>10:00</td><td><span class="badge amber" style="font-size:10px">Pendente</span></td></tr>
+              <tr><td>Pedro Costa</td><td>11:30</td><td><span class="badge red" style="font-size:10px">Cancelado</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADM: AGENDAMENTOS ── -->
+<div class="screen" id="s-adm-agendamentos">
+  <div class="adm-layout">
+    <div class="adm-sidebar">
+      <div class="logo"><i class="ti ti-heartbeat"></i></div>
+      <div class="sidebar-btn" onclick="go('s-adm-dashboard')"><i class="ti ti-layout-dashboard"></i><span class="tooltip">Dashboard</span></div>
+      <div class="sidebar-btn active" onclick="go('s-adm-agendamentos')"><i class="ti ti-calendar-check"></i><span class="tooltip">Agendamentos</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-servicos')"><i class="ti ti-stethoscope"></i><span class="tooltip">Serviços</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-profissionais')"><i class="ti ti-users"></i><span class="tooltip">Profissionais</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-pacientes')"><i class="ti ti-user-heart"></i><span class="tooltip">Pacientes</span></div>
+      <div style="flex:1"></div>
+      <div class="sidebar-btn" onclick="go('s-login')"><i class="ti ti-logout"></i><span class="tooltip">Sair</span></div>
+    </div>
+    <div class="adm-content">
+      <div class="adm-topbar">
+        <h2>Agendamentos</h2>
+        <button class="icon-btn accent" onclick="openModal('modal-novo-agendamento')"><i class="ti ti-plus"></i></button>
+      </div>
+      <div class="adm-body">
+        <div class="tabs" style="margin-bottom:0">
+          <div class="tab active" onclick="setTab(this,'ag-hoje')">Hoje</div>
+          <div class="tab" onclick="setTab(this,'ag-semana')">Semana</div>
+          <div class="tab" onclick="setTab(this,'ag-todos')">Todos</div>
+        </div>
+        <div id="ag-hoje">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+            <table class="data-table" style="font-size:11px">
+              <thead><tr><th>Paciente</th><th>Serviço</th><th>Hr</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:500">João S.</td>
+                  <td style="color:var(--text3)">Clínica G.</td>
+                  <td>09:30</td>
+                  <td><span class="badge green" style="font-size:10px;padding:2px 6px">OK</span></td>
+                  <td><div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-agendamento')"><i class="ti ti-edit"></i></button><button class="action-btn danger" onclick="openModal('modal-cancelar')"><i class="ti ti-x"></i></button></div></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500">Maria S.</td>
+                  <td style="color:var(--text3)">Cardio.</td>
+                  <td>10:00</td>
+                  <td><span class="badge amber" style="font-size:10px;padding:2px 6px">Pend.</span></td>
+                  <td><div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-agendamento')"><i class="ti ti-edit"></i></button><button class="action-btn danger" onclick="openModal('modal-cancelar')"><i class="ti ti-x"></i></button></div></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500">Pedro C.</td>
+                  <td style="color:var(--text3)">Neuro.</td>
+                  <td>11:30</td>
+                  <td><span class="badge red" style="font-size:10px;padding:2px 6px">Cancel.</span></td>
+                  <td><div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-agendamento')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500">Ana O.</td>
+                  <td style="color:var(--text3)">Oftal.</td>
+                  <td>14:00</td>
+                  <td><span class="badge blue" style="font-size:10px;padding:2px 6px">Conf.</span></td>
+                  <td><div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-agendamento')"><i class="ti ti-edit"></i></button><button class="action-btn danger" onclick="openModal('modal-cancelar')"><i class="ti ti-x"></i></button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="ag-semana" style="display:none">
+          <p style="text-align:center;color:var(--text3);font-size:13px;padding:20px 0">Vista semanal — 47 agendamentos</p>
+        </div>
+        <div id="ag-todos" style="display:none">
+          <p style="text-align:center;color:var(--text3);font-size:13px;padding:20px 0">Total — 312 agendamentos</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADM: SERVIÇOS ── -->
+<div class="screen" id="s-adm-servicos">
+  <div class="adm-layout">
+    <div class="adm-sidebar">
+      <div class="logo"><i class="ti ti-heartbeat"></i></div>
+      <div class="sidebar-btn" onclick="go('s-adm-dashboard')"><i class="ti ti-layout-dashboard"></i><span class="tooltip">Dashboard</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-agendamentos')"><i class="ti ti-calendar-check"></i><span class="tooltip">Agendamentos</span></div>
+      <div class="sidebar-btn active" onclick="go('s-adm-servicos')"><i class="ti ti-stethoscope"></i><span class="tooltip">Serviços</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-profissionais')"><i class="ti ti-users"></i><span class="tooltip">Profissionais</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-pacientes')"><i class="ti ti-user-heart"></i><span class="tooltip">Pacientes</span></div>
+      <div style="flex:1"></div>
+      <div class="sidebar-btn" onclick="go('s-login')"><i class="ti ti-logout"></i><span class="tooltip">Sair</span></div>
+    </div>
+    <div class="adm-content">
+      <div class="adm-topbar">
+        <h2>Serviços</h2>
+        <button class="icon-btn accent" onclick="openModal('modal-novo-servico')"><i class="ti ti-plus"></i></button>
+      </div>
+      <div class="adm-body">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border)">
+            <div class="list-row" style="padding:8px 0;border:none">
+              <div class="list-icon blue" style="width:34px;height:34px;font-size:16px"><i class="ti ti-stethoscope"></i></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Clínica Geral</div><div style="font-size:11px;color:var(--text3)">30 min · R$ 150,00</div></div>
+              <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-servico')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+            </div>
+          </div>
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border)">
+            <div class="list-row" style="padding:8px 0;border:none">
+              <div class="list-icon green" style="width:34px;height:34px;font-size:16px"><i class="ti ti-heart"></i></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Cardiologia</div><div style="font-size:11px;color:var(--text3)">45 min · R$ 280,00</div></div>
+              <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-servico')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+            </div>
+          </div>
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border)">
+            <div class="list-row" style="padding:8px 0;border:none">
+              <div class="list-icon purple" style="width:34px;height:34px;font-size:16px"><i class="ti ti-brain"></i></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Neurologia</div><div style="font-size:11px;color:var(--text3)">45 min · R$ 320,00</div></div>
+              <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-servico')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+            </div>
+          </div>
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border)">
+            <div class="list-row" style="padding:8px 0;border:none">
+              <div class="list-icon amber" style="width:34px;height:34px;font-size:16px"><i class="ti ti-eye"></i></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Oftalmologia</div><div style="font-size:11px;color:var(--text3)">30 min · R$ 200,00</div></div>
+              <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-servico')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+            </div>
+          </div>
+          <div style="padding:10px 12px">
+            <div class="list-row" style="padding:8px 0;border:none">
+              <div class="list-icon red" style="width:34px;height:34px;font-size:16px"><i class="ti ti-bone"></i></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Ortopedia</div><div style="font-size:11px;color:var(--text3)">40 min · R$ 260,00</div></div>
+              <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-servico')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADM: PROFISSIONAIS ── -->
+<div class="screen" id="s-adm-profissionais">
+  <div class="adm-layout">
+    <div class="adm-sidebar">
+      <div class="logo"><i class="ti ti-heartbeat"></i></div>
+      <div class="sidebar-btn" onclick="go('s-adm-dashboard')"><i class="ti ti-layout-dashboard"></i><span class="tooltip">Dashboard</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-agendamentos')"><i class="ti ti-calendar-check"></i><span class="tooltip">Agendamentos</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-servicos')"><i class="ti ti-stethoscope"></i><span class="tooltip">Serviços</span></div>
+      <div class="sidebar-btn active"><i class="ti ti-users"></i><span class="tooltip">Profissionais</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-pacientes')"><i class="ti ti-user-heart"></i><span class="tooltip">Pacientes</span></div>
+      <div style="flex:1"></div>
+      <div class="sidebar-btn" onclick="go('s-login')"><i class="ti ti-logout"></i><span class="tooltip">Sair</span></div>
+    </div>
+    <div class="adm-content">
+      <div class="adm-topbar">
+        <h2>Profissionais</h2>
+        <button class="icon-btn accent" onclick="openModal('modal-novo-prof')"><i class="ti ti-plus"></i></button>
+      </div>
+      <div class="adm-body">
+        <div class="card" style="cursor:default;padding:6px">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px">
+            <div class="avatar sm av-blue">CS</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Dr. Carlos Souza</div><div style="font-size:11px;color:var(--text3)">Clínica Geral · CRM 12345</div></div>
+            <span class="badge green" style="font-size:10px">Ativo</span>
+            <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-prof')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+          </div>
+          <div class="sep" style="margin:0 10px"></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px">
+            <div class="avatar sm av-green">AM</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Dra. Ana Martins</div><div style="font-size:11px;color:var(--text3)">Clínica Geral · CRM 54321</div></div>
+            <span class="badge green" style="font-size:10px">Ativo</span>
+            <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-prof')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+          </div>
+          <div class="sep" style="margin:0 10px"></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px">
+            <div class="avatar sm av-amber">RL</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Dr. Rafael Lima</div><div style="font-size:11px;color:var(--text3)">Cardiologia · CRM 98765</div></div>
+            <span class="badge amber" style="font-size:10px">Afastado</span>
+            <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-prof')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+          </div>
+          <div class="sep" style="margin:0 10px"></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px">
+            <div class="avatar sm av-purple">BF</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Dra. Beatriz Faria</div><div style="font-size:11px;color:var(--text3)">Neurologia · CRM 11223</div></div>
+            <span class="badge green" style="font-size:10px">Ativo</span>
+            <div style="display:flex;gap:4px"><button class="action-btn" onclick="openModal('modal-edit-prof')"><i class="ti ti-edit"></i></button><button class="action-btn danger"><i class="ti ti-trash"></i></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADM: PACIENTES ── -->
+<div class="screen" id="s-adm-pacientes">
+  <div class="adm-layout">
+    <div class="adm-sidebar">
+      <div class="logo"><i class="ti ti-heartbeat"></i></div>
+      <div class="sidebar-btn" onclick="go('s-adm-dashboard')"><i class="ti ti-layout-dashboard"></i><span class="tooltip">Dashboard</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-agendamentos')"><i class="ti ti-calendar-check"></i><span class="tooltip">Agendamentos</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-servicos')"><i class="ti ti-stethoscope"></i><span class="tooltip">Serviços</span></div>
+      <div class="sidebar-btn" onclick="go('s-adm-profissionais')"><i class="ti ti-users"></i><span class="tooltip">Profissionais</span></div>
+      <div class="sidebar-btn active"><i class="ti ti-user-heart"></i><span class="tooltip">Pacientes</span></div>
+      <div style="flex:1"></div>
+      <div class="sidebar-btn" onclick="go('s-login')"><i class="ti ti-logout"></i><span class="tooltip">Sair</span></div>
+    </div>
+    <div class="adm-content">
+      <div class="adm-topbar"><h2>Pacientes</h2></div>
+      <div class="adm-body">
+        <div class="field"><input placeholder="Buscar paciente..." style="font-size:13px"></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+          <table class="data-table" style="font-size:11px">
+            <thead><tr><th>Nome</th><th>Consultas</th><th></th></tr></thead>
+            <tbody>
+              <tr onclick="openModal('modal-edit-paciente')" style="cursor:pointer"><td style="font-weight:500">João Silva</td><td>12</td><td><button class="action-btn" onclick="openModal('modal-edit-paciente')"><i class="ti ti-edit"></i></button></td></tr>
+              <tr onclick="openModal('modal-edit-paciente')" style="cursor:pointer"><td style="font-weight:500">Maria Santos</td><td>5</td><td><button class="action-btn"><i class="ti ti-edit"></i></button></td></tr>
+              <tr onclick="openModal('modal-edit-paciente')" style="cursor:pointer"><td style="font-weight:500">Pedro Costa</td><td>3</td><td><button class="action-btn"><i class="ti ti-edit"></i></button></td></tr>
+              <tr onclick="openModal('modal-edit-paciente')" style="cursor:pointer"><td style="font-weight:500">Ana Oliveira</td><td>8</td><td><button class="action-btn"><i class="ti ti-edit"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAIS (bottom sheets)
+══════════════════════════════════════ -->
+
+<!-- Modal: Detalhes agendamento paciente -->
+<div class="modal-wrap" id="modal-apmt">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Detalhes da consulta</h3>
+    <div class="card" style="cursor:default">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">Especialidade</span><span style="font-size:13px;font-weight:500">Clínica Geral</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">Médico</span><span style="font-size:13px;font-weight:500">Dr. Carlos Souza</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">Data e hora</span><span style="font-size:13px;font-weight:500">28/05/2026 · 09:30</span></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text3)">Status</span><span class="badge green">Confirmado</span></div>
+      </div>
+    </div>
+    <button class="btn btn-danger" onclick="closeModal('modal-apmt');showToast('Consulta cancelada')">Cancelar consulta</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-apmt')">Fechar</button>
+  </div>
+</div>
+
+<!-- Modal: Editar perfil paciente -->
+<div class="modal-wrap" id="modal-edit-perfil">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Editar perfil</h3>
+    <div class="field"><label>Nome completo</label><input value="João da Silva"></div>
+    <div class="field"><label>E-mail</label><input value="joao@email.com"></div>
+    <div class="field"><label>Telefone</label><input value="(11) 98765-4321"></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-edit-perfil');showToast('Perfil atualizado!')">Salvar alterações</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-edit-perfil')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Novo agendamento (admin) -->
+<div class="modal-wrap" id="modal-novo-agendamento">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Novo agendamento</h3>
+    <div class="field"><label>Paciente</label><select><option>João Silva</option><option>Maria Santos</option><option>Pedro Costa</option></select></div>
+    <div class="field"><label>Serviço</label><select><option>Clínica Geral</option><option>Cardiologia</option><option>Neurologia</option></select></div>
+    <div class="field"><label>Profissional</label><select><option>Dr. Carlos Souza</option><option>Dra. Ana Martins</option></select></div>
+    <div class="field"><label>Data</label><input type="date" value="2026-05-28"></div>
+    <div class="field"><label>Horário</label><select><option>08:00</option><option>08:30</option><option>09:30</option><option>10:00</option></select></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-novo-agendamento');showToast('Agendamento criado!')">Criar agendamento</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-novo-agendamento')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Editar agendamento (admin) -->
+<div class="modal-wrap" id="modal-edit-agendamento">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Editar agendamento</h3>
+    <div class="field"><label>Paciente</label><input value="João Silva" readonly style="background:var(--surface2);color:var(--text3)"></div>
+    <div class="field"><label>Status</label><select><option>Confirmado</option><option>Pendente</option><option>Cancelado</option><option>Realizado</option></select></div>
+    <div class="field"><label>Data</label><input type="date" value="2026-05-24"></div>
+    <div class="field"><label>Horário</label><select><option>09:30</option><option>10:00</option><option>10:30</option><option>14:00</option></select></div>
+    <div class="field"><label>Observações</label><textarea placeholder="Observações sobre o agendamento..."></textarea></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-edit-agendamento');showToast('Agendamento atualizado!')">Salvar alterações</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-edit-agendamento')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Cancelar agendamento -->
+<div class="modal-wrap" id="modal-cancelar">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Cancelar agendamento?</h3>
+    <p style="font-size:13px;color:var(--text2);line-height:1.6">Essa ação irá cancelar a consulta de <strong>João Silva</strong> em 24/05/2026 às 09:30. O paciente será notificado por e-mail.</p>
+    <button class="btn btn-danger" onclick="closeModal('modal-cancelar');showToast('Agendamento cancelado')">Confirmar cancelamento</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-cancelar')">Voltar</button>
+  </div>
+</div>
+
+<!-- Modal: Novo serviço -->
+<div class="modal-wrap" id="modal-novo-servico">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Novo serviço</h3>
+    <div class="field"><label>Nome do serviço</label><input placeholder="Ex: Dermatologia"></div>
+    <div class="field"><label>Duração (minutos)</label><input type="number" placeholder="30" value="30"></div>
+    <div class="field"><label>Valor (R$)</label><input type="number" placeholder="150.00" value="150"></div>
+    <div class="field"><label>Descrição</label><textarea placeholder="Descrição da especialidade..."></textarea></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-novo-servico');showToast('Serviço cadastrado!')">Cadastrar serviço</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-novo-servico')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Editar serviço -->
+<div class="modal-wrap" id="modal-edit-servico">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Editar serviço</h3>
+    <div class="field"><label>Nome do serviço</label><input value="Clínica Geral"></div>
+    <div class="field"><label>Duração (minutos)</label><input type="number" value="30"></div>
+    <div class="field"><label>Valor (R$)</label><input type="number" value="150"></div>
+    <div class="field"><label>Descrição</label><textarea>Consulta de clínica geral para adultos e idosos.</textarea></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-edit-servico');showToast('Serviço atualizado!')">Salvar alterações</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-edit-servico')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Novo profissional -->
+<div class="modal-wrap" id="modal-novo-prof">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Novo profissional</h3>
+    <div class="field"><label>Nome completo</label><input placeholder="Dr. Nome Sobrenome"></div>
+    <div class="field"><label>CRM</label><input placeholder="00000/SP"></div>
+    <div class="field"><label>Especialidade</label><select><option>Clínica Geral</option><option>Cardiologia</option><option>Neurologia</option><option>Oftalmologia</option><option>Ortopedia</option></select></div>
+    <div class="field"><label>E-mail</label><input type="email" placeholder="medico@clinica.com"></div>
+    <div class="field"><label>Telefone</label><input placeholder="(11) 99999-9999"></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-novo-prof');showToast('Profissional cadastrado!')">Cadastrar</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-novo-prof')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Editar profissional -->
+<div class="modal-wrap" id="modal-edit-prof">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Editar profissional</h3>
+    <div class="field"><label>Nome completo</label><input value="Dr. Carlos Souza"></div>
+    <div class="field"><label>CRM</label><input value="12345/SP"></div>
+    <div class="field"><label>Especialidade</label><select><option selected>Clínica Geral</option><option>Cardiologia</option><option>Neurologia</option></select></div>
+    <div class="field"><label>Status</label><select><option>Ativo</option><option>Afastado</option><option>Inativo</option></select></div>
+    <div class="field"><label>E-mail</label><input value="carlos.souza@clinica.com"></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-edit-prof');showToast('Profissional atualizado!')">Salvar alterações</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-edit-prof')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Editar paciente (admin) -->
+<div class="modal-wrap" id="modal-edit-paciente">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Dados do paciente</h3>
+    <div class="field"><label>Nome completo</label><input value="João Silva"></div>
+    <div class="field"><label>CPF</label><input value="123.456.789-00"></div>
+    <div class="field"><label>E-mail</label><input value="joao@email.com"></div>
+    <div class="field"><label>Telefone</label><input value="(11) 98765-4321"></div>
+    <div class="field"><label>Observações clínicas</label><textarea>Hipertenso. Usar medicação antihipertensiva.</textarea></div>
+    <button class="btn btn-primary" onclick="closeModal('modal-edit-paciente');showToast('Paciente atualizado!')">Salvar alterações</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-edit-paciente')">Cancelar</button>
+  </div>
+</div>
+
+</div><!-- /phone -->
+</div><!-- /phone-wrap -->
+
+<!-- ══════════════════════════════════════
+     NAV MAP
+══════════════════════════════════════ -->
+<div style="display:flex;flex-direction:column;gap:12px;align-self:flex-start;margin-top:60px">
+
+  <div class="nav-map">
+    <p>Área do paciente</p>
+    <div class="nav-map-grid">
+      <button onclick="go('s-login')">Login</button>
+      <button onclick="go('s-cadastro')">Cadastro</button>
+      <button onclick="go('s-home')">Home</button>
+      <button onclick="go('s-servicos')">Serviços</button>
+      <button onclick="go('s-profissional')">Profissional</button>
+      <button onclick="go('s-horario')">Horário</button>
+      <button onclick="go('s-confirmacao')">Confirmação</button>
+      <button onclick="go('s-consultas')">Minhas consultas</button>
+      <button onclick="go('s-perfil')" style="grid-column:span 2">Meu perfil</button>
+    </div>
+  </div>
+
+  <div class="nav-map">
+    <p>Área administrativa</p>
+    <div class="nav-map-grid">
+      <button class="adm" onclick="go('s-adm')">Login admin</button>
+      <button class="adm" onclick="go('s-adm-dashboard')">Dashboard</button>
+      <button class="adm" onclick="go('s-adm-agendamentos')">Agendamentos</button>
+      <button class="adm" onclick="go('s-adm-servicos')">Serviços</button>
+      <button class="adm" onclick="go('s-adm-profissionais')">Profissionais</button>
+      <button class="adm" onclick="go('s-adm-pacientes')">Pacientes</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){el.classList.add('active')}
+  document.querySelectorAll('.modal-wrap').forEach(m=>m.classList.remove('open'));
+}
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+function pickSlot(el){
+  document.querySelectorAll('.slot:not(.busy)').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function setChip(el){
+  el.closest('.chip-wrap').querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+function setTab(el,targetId){
+  const parent=el.closest('.body')||el.closest('.adm-body')||el.parentElement.parentElement;
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const ids=Array.from(el.closest('.tabs').querySelectorAll('.tab')).map(t=>t.getAttribute('onclick')?.match(/'([^']+)'/)?.[1]).filter(Boolean);
+  ids.forEach(id=>{const d=document.getElementById(id);if(d)d.style.display='none'});
+  const target=document.getElementById(targetId);
+  if(target)target.style.display='block';
+}
+document.querySelectorAll('.modal-wrap').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')});
+});
+</script>
+</body>
+</html>
+HTMLEOF
+echo "done"
+Saída
+
+done
